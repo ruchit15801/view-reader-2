@@ -11,7 +11,11 @@ export default function HomePage() {
         </header>
 
         {bookContent.paragraphs.map((paragraph, index) => (
-          <SentenceBlock key={index} text={paragraph.text} />
+          <SentenceBlock
+            key={index}
+            id={`chapter-1-paragraph-${index}`}
+            text={paragraph.text}
+          />
         ))}
       </div>
     </main>
