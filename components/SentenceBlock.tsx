@@ -7,7 +7,7 @@ import {
   type MouseEventHandler
 } from "react";
 import type React from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { FloatingReactionBar } from "./FloatingReactionBar";
 import { InkParticles } from "./InkParticles";
 import { InkBurstEffect } from "./InkBurstEffect";
@@ -59,7 +59,13 @@ export function SentenceBlock({ text, id }: SentenceBlockProps) {
   const postText = hasAnchoredReaction ? text.slice(activeAnchor!.end) : "";
 
   const ReactionBadge = () => (
-    <span
+    <motion.span
+      key={reactionId ?? "reaction"}
+      initial={{ opacity: 0, x: 12, scale: 0.85 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 12, scale: 0.85 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      whileHover={{ scale: 1.08 }}
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -153,7 +159,7 @@ export function SentenceBlock({ text, id }: SentenceBlockProps) {
       {showParticles && (
         <InkParticles triggerKey={particleKey} variant={particleVariant} />
       )}
-    </span>
+    </motion.span>
   );
 
   // Load reactions from localStorage AFTER hydration (prevents hydration mismatch)
@@ -314,26 +320,40 @@ export function SentenceBlock({ text, id }: SentenceBlockProps) {
         }}
       >
         {preText}
-        {hasAnchoredReaction && (
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              color: "#b42e4a"
-            }}
-          >
-            <span>{anchoredText}</span>
-            <ReactionBadge />
-          </span>
-        )}
+        <AnimatePresence mode="wait">
+          {hasAnchoredReaction && (
+            <motion.span
+              key={`${reactionId}-anchored`}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 18 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                color: "#b42e4a"
+              }}
+            >
+              <span>{anchoredText}</span>
+              <ReactionBadge />
+            </motion.span>
+          )}
+          {!hasAnchoredReaction && currentAsset && (
+            <motion.span
+              key={`${reactionId}-trailing`}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 18 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              style={{ display: "inline-flex", alignItems: "center" }}
+            >
+              {" "}
+              <ReactionBadge />
+            </motion.span>
+          )}
+        </AnimatePresence>
         {postText}
-        {!hasAnchoredReaction && currentAsset && (
-          <>
-            {" "}
-            <ReactionBadge />
-          </>
-        )}
       </p>
 
       <FloatingReactionBar
